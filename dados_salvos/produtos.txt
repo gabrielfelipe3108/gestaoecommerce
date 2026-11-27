@@ -1,0 +1,3 @@
+# TIPO|codigo|nome|precoBase|peso ou tamanhoMB|dimensoes ou link|quantidadeEmEstoque
+FISICO|1|Teclado Mecânico|250.0|0.9|45x15x4 cm|8
+DIGITAL|2|Curso de Java|120.0|850.0|https://exemplo.com/download/curso-java|100

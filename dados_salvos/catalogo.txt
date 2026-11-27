@@ -1,0 +1,8 @@
+# emailDistribuidor|TIPO|codigo|nome|precoBase|peso ou tamanhoMB|dimensoes ou link
+contato@alfa.com|FISICO|1|Teclado Mecânico|250.0|0.9|45x15x4 cm
+contato@alfa.com|DIGITAL|2|Curso de Java|120.0|850.0|https://exemplo.com/download/curso-java
+contato@alfa.com|FISICO|3|Mouse Sem Fio|80.0|0.2|10x6x4 cm
+contato@alfa.com|DIGITAL|4|E-book de Estruturas de Dados|45.0|12.5|https://exemplo.com/download/ebook-ed
+contato@alfa.com|FISICO|5|Monitor 24 pol|900.0|3.8|55x40x18 cm
+contato@beta.com|FISICO|6|Webcam Full HD|220.0|0.3|9x7x6 cm
+contato@beta.com|DIGITAL|7|Pacote de Ícones|35.0|20.0|https://exemplo.com/download/icones

@@ -1,0 +1,5 @@
+# TIPO|nome|cpf|email|senhaHash|extra (endereco, matricula ou cnpj)
+CLIENTE|Ana Souza|123.456.789-00|ana@email.com|fc169ee1297d275a8d3d18e42b52c8ca:94112c85b5f18280c018ce5af4c0f83c83bc150ad6c1c6ac43110e1e0a8f32ac|Rua das Flores, 100 - Centro
+FUNCIONARIO|Carlos Lima|987.654.321-11|carlos@email.com|d9ce1530df9cc762854300aef3d5a2ff:2b101147ed88f20d59e03f067bb1cf5f16576635de6986ade84e8ead7c2a95cd|F-001
+DISTRIBUIDOR|Distribuidora Alfa|111.222.333-44|contato@alfa.com|44a0e273a23064ebd11581333fe85384:bc81c947a23b2dca2987672e12635a096b23fd8cc102a76b340e0e99222b4d61|12.345.678/0001-90
+DISTRIBUIDOR|Distribuidora Beta|555.666.777-88|contato@beta.com|7f26e685419fe280e8ec48dd36e0a6b1:8e07edd566b5ffbf371c3c337d827833b6cd10a42b61017d1851ca88b3207132|98.765.432/0001-10

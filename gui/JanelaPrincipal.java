@@ -1,78 +1,112 @@
 package gui;
 
-import java.awt.*;
-import javax.swing.*;
+import dados.Armazenamento;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.IOException;
+import java.nio.file.Paths;
+import javax.swing.JComponent;
+import javax.swing.JFrame;
+import javax.swing.JPanel;
+import javax.swing.SwingUtilities;
 import logica.*;
 
-public class JanelaPrincipal extends JFrame {
-    private Estoque estoque;
-    private Cliente clienteExemplo;
-    private Funcionario funcExemplo;
+/** Janela única do sistema: troca o painel conforme a tela (login, cadastro ou área do usuário). */
+public class JanelaPrincipal extends JFrame implements Controle {
+    private final Armazenamento armazenamento;
+    private final Loja loja;
+    private final JPanel conteudo = new JPanel(new BorderLayout());
 
-    public JanelaPrincipal() {
-        // Configurações básicas da janela principal
-        setTitle("Sistema de E-Commerce - Menu Principal");
-        setSize(450, 350);
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
-        setLocationRelativeTo(null); // Centraliza a janela na tela
-        setLayout(new BorderLayout(10, 10));
+    public JanelaPrincipal(Armazenamento armazenamento, Loja loja) {
+        super("Loja Online");
+        this.armazenamento = armazenamento;
+        this.loja = loja;
 
-        // 1. Inicialização da Lógica (mesmos dados da versão de terminal)
-        estoque = new Estoque();
-        clienteExemplo = new Cliente("Ana Souza", "123.456.789-00", "ana@email.com", "Rua das Flores, 100");
-        funcExemplo = new Funcionario("Carlos Silva", "987.654.321-11", "carlos@email.com", "FUNC-42", estoque);
-
-        // Cadastrando produtos iniciais de exemplo no estoque compartilhado
-        funcExemplo.cadastrarProduto(new ProdutoFisico(1, "Teclado Mecanico", 250.00, 0.9, "45x15x4 cm"), 10);
-        funcExemplo.cadastrarProduto(new ProdutoDigital(2, "Curso de Java", 120.00, 850.0, "https://exemplo.com/curso-java"), 100);
-
-        // Título superior
-        JLabel lblTitulo = new JLabel("GESTAO DE E-COMMERCE", SwingConstants.CENTER);
-        lblTitulo.setFont(new Font("Arial", Font.BOLD, 16));
-        lblTitulo.setBorder(BorderFactory.createEmptyBorder(20, 10, 10, 10));
-        add(lblTitulo, BorderLayout.NORTH);
-
-        // Painel central com os botões do menu
-        JPanel panelBotoes = new JPanel();
-        panelBotoes.setLayout(new GridLayout(3, 1, 10, 10));
-        panelBotoes.setBorder(BorderFactory.createEmptyBorder(20, 50, 20, 50));
-
-        JButton btnCliente = new JButton("Acessar como Cliente (Comprar)");
-        JButton btnFuncionario = new JButton("Acessar como Funcionario");
-        JButton btnSair = new JButton("Sair");
-
-        // Estilização básica dos botões
-        btnCliente.setFont(new Font("Arial", Font.PLAIN, 14));
-        btnFuncionario.setFont(new Font("Arial", Font.PLAIN, 14));
-        btnSair.setFont(new Font("Arial", Font.PLAIN, 14));
-
-        panelBotoes.add(btnCliente);
-        panelBotoes.add(btnFuncionario);
-        panelBotoes.add(btnSair);
-
-        add(panelBotoes, BorderLayout.CENTER);
-
-        // 2. Ações dos botões (Eventos)
-        btnCliente.addActionListener(e -> abrirTelaCliente());
-        btnFuncionario.addActionListener(e -> abrirTelaFuncionario());
-        btnSair.addActionListener(e -> System.exit(0));
-    }
-
-    private void abrirTelaCliente() {
-        // Abre a Tela do Cliente em formato gráfico reutilizando a lógica existente
-        TelaCliente telaCliente = new TelaCliente(clienteExemplo, estoque);
-        telaCliente.setVisible(true);
-    }
-
-    private void abrirTelaFuncionario() {
-        TelaFuncionario telaFuncionario = new TelaFuncionario(funcExemplo, estoque);
-        telaFuncionario.setVisible(true);
+        setDefaultCloseOperation(EXIT_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent e) {
+                salvar();
+            }
+        });
+        setMinimumSize(new Dimension(900, 620));
+        setSize(1040, 700);
+        setLocationRelativeTo(null);
+        setContentPane(conteudo);
+        mostrarLogin();
     }
 
     public static void main(String[] args) {
-        // Garante que a interface gráfica rode na thread segura do Swing (Event Dispatch Thread)
         SwingUtilities.invokeLater(() -> {
-            new JanelaPrincipal().setVisible(true);
+            Tema.aplicarLookAndFeel();
+            Armazenamento armazenamento = new Armazenamento(Paths.get("dados_salvos"));
+            Loja loja = armazenamento.carregarOuCriar();
+            JanelaPrincipal janela = new JanelaPrincipal(armazenamento, loja);
+            janela.setVisible(true);
+            if (armazenamento.houveProblema()) {
+                Tema.erro(janela, armazenamento.getMensagem());
+            }
         });
+    }
+
+    private void mostrar(JComponent painel) {
+        conteudo.removeAll();
+        conteudo.add(painel, BorderLayout.CENTER);
+        conteudo.revalidate();
+        conteudo.repaint();
+    }
+
+    @Override
+    public Loja getLoja() {
+        return loja;
+    }
+
+    @Override
+    public void salvar() {
+        if (!armazenamento.salvar()) {
+            Tema.erro(this, "Não foi possível salvar os dados: " + armazenamento.getUltimoErro());
+        }
+    }
+
+    @Override
+    public void mostrarLogin() {
+        mostrar(new PainelLogin(this));
+    }
+
+    @Override
+    public void mostrarCadastro() {
+        mostrar(new PainelCadastro(this));
+    }
+
+    @Override
+    public void entrar(Pessoa usuario) {
+        if (usuario instanceof Cliente) {
+            mostrar(new PainelCliente(this, (Cliente) usuario));
+        } else if (usuario instanceof Funcionario) {
+            mostrar(new PainelFuncionario(this, (Funcionario) usuario));
+        }
+    }
+
+    @Override
+    public Armazenamento.Formato getFormato() {
+        return armazenamento.getFormato();
+    }
+
+    @Override
+    public void trocarFormato(Armazenamento.Formato formato) {
+        try {
+            armazenamento.trocarFormato(formato);
+            Tema.info(this, "Dados gravados no formato " + formato + ". As próximas execuções usarão esse formato.");
+        } catch (IOException e) {
+            Tema.erro(this, "Não foi possível gravar em " + formato + ": " + e.getMessage());
+        }
+    }
+
+    @Override
+    public Component getJanela() {
+        return this;
     }
 }
